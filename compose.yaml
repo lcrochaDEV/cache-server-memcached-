@@ -1,0 +1,23 @@
+# Definição global das redes
+networks:
+  sirrobot_intranet:
+    external: true # Indica que esta rede já existe e não deve ser criada.
+
+services:
+  memcached:
+    image: memcached:latest  # Usa a imagem oficial do Memcached do Docker Hub
+    container_name: cache-server
+    hostname: cache-server
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "11211:11211" # Mapeia a porta 11211 do host para a porta 11211 do container
+    command:
+      - "--conn-limit=1024" # Limita o número de conexões simultâneas
+      - "--memory-limit=64"  # Define o limite de memória (em MB) para o cache
+      - "--threads=4"        # Define o número de threads que o servidor usará
+    restart: always
+    networks:
+      sirrobot_intranet:
+        ipv4_address: 172.1.0.8
